@@ -1,7 +1,7 @@
 // 2027 结尾信封：在歌曲循环段结束后出现，点击信封展开新年祝福。
 export class EnvelopeExperience {
   constructor(options = {}) {
-    this.recipient = this._escapeHtml(options.recipient || '珍贵的你');
+    this.recipient = this._escapeHtml(options.recipient || '亲爱的朋友');
     this.onOpen = options.onOpen || null;
     this.onReplay = options.onReplay || null;
     this.opened = false;

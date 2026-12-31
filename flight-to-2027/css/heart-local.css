@@ -28,3 +28,8 @@
 #heartEdit {
   display: none !important;
 }
+
+/* 朋友版：隐藏可切换到表白/情人节等主题的定制入口 */
+#btnCustomize {
+  display: none !important;
+}

@@ -16,7 +16,7 @@ import { FPVDroneDirector, LOOP_DURATION } from './fpvFlight.js';
 import { CinemaPhotoMontage, MONTAGE_START, MONTAGE_END } from './photoMontage.js?v=20261231-photos-3';
 import { MusicBeatEngine } from './audio.js?v=20261231-envelope-3';
 import { HandGestureController } from './gestures.js';
-import { EnvelopeExperience } from './envelope.js?v=20261231-envelope';
+import { EnvelopeExperience } from './envelope.js?v=20261231-friend-1';
 
 // 本地抖音音频与网上原版 LRC 有约 11.5 秒版本差；以下 at/end 均为相对循环起点的真实人声时间。
 // 按用户要求，循环段在“说一个答案”唱完后结束：108.8–157.8s；默认继续循环，手动点信封进入祝福页。
@@ -27,7 +27,7 @@ const AUDIO_TO_VISUAL_TIME_SCALE = LOOP_DURATION / NEW_BGM_LOOP_DURATION;
 // 旧的“唱完自动弹信封”保留为 ?end-envelope=1；?classic=1 也可恢复原自动循环。
 const PAGE_PARAMS = new URLSearchParams(window.location.search);
 const ENVELOPE_ENABLED = PAGE_PARAMS.get('end-envelope') === '1';
-const ENVELOPE_RECIPIENT = PAGE_PARAMS.get('to') || '珍贵的你';
+const ENVELOPE_RECIPIENT = PAGE_PARAMS.get('to') || '亲爱的朋友';
 
 const SUBTITLES = [
   { at: 0.06, end: 2.75, cn: '只要自己 够喜欢', en: 'As long as I like it enough' },
