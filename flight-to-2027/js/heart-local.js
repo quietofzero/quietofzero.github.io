@@ -22,7 +22,7 @@
   var originalFetch = window.fetch ? window.fetch.bind(window) : null;
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : ((input && input.url) || '');
-    if (url.indexOf('/api/events') !== -1) {
+    if (url.indexOf('./api/events') !== -1) {
       return Promise.resolve(new Response(null, { status: 204 }));
     }
     return originalFetch ? originalFetch(input, init) : Promise.reject(new Error('fetch unavailable'));
