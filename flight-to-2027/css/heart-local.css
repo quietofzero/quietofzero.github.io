@@ -1,0 +1,30 @@
+/* 本地接入 mc.prismsdev.com/heart 时的适配样式 */
+#heartHome {
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#heartEdit {
+  max-width: 38vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  #heartHome,
+  #heartEdit {
+    top: max(10px, env(safe-area-inset-top));
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* 本地演示不显示原站的关注推广弹窗、默认署名和左上角编辑入口 */
+#followPrompt,
+#letterSig,
+#heartEdit {
+  display: none !important;
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: CC-BY-NC-SA-4.0
+  Project: 2027 跨年烟火大会 (flight-to-2027)
+  Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+  Repo: https://github.com/cccwinp/flight-to-2027
+  Non-commercial use only. Keep author attribution & LICENSE notice intact.
+-->
+<html lang="zh-CN">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#010104" />
+  <meta name="description" content="2027 跨年烟火大会 · FPV 模拟穿越互动网页，支持音乐卡点、本地换照片与手势控制。by 吮指原味小p" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 跨年烟火大会" />
+  <meta property="og:description" content="FPV 模拟穿越跨年烟火 · 14 拍卡点照片快闪、离线手势控制、满屏金色四尺玉 · 原创：吮指原味小p" />
+  <meta name="author" content="吮指原味小p (cccwinp)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050712'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fff4cc'/%3E%3Cpath d='M16 4v7M16 21v7M4 16h7M21 16h7M7.5 7.5l5 5M19.5 19.5l5 5M24.5 7.5l-5 5M12.5 19.5l-5 5' stroke='%23ffd27d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>2027 跨年烟火大会</title>
+  <link rel="stylesheet" href="./css/style.css?v=20261231-photos-2" />
+  <link rel="stylesheet" href="./css/envelope.css?v=20261231-envelope-2" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <script>
+    // 直接双击 index.html 时，浏览器会拦截 ES Module，导致音乐/烟花脚本无法启动。
+    if (location.protocol === 'file:') {
+      window.addEventListener('DOMContentLoaded', function () {
+        var overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(2,4,12,.97);color:#fff7e8;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif;text-align:center;';
+        overlay.innerHTML = '<div style="max-width:620px;padding:28px;border:1px solid rgba(255,210,125,.35);border-radius:20px;background:rgba(255,255,255,.06);box-shadow:0 24px 80px rgba(0,0,0,.55)">'
+          + '<div style="font-size:24px;font-weight:800;margin-bottom:12px;color:#ffd27d">请用本地预览地址打开</div>'
+          + '<div style="margin-bottom:18px;color:rgba(255,247,232,.82)">你现在是直接打开 index.html（file://），浏览器会限制脚本和声音。请点击下面按钮，或双击项目里的「启动预览.bat」。</div>'
+          + '<a href="http://localhost:8777/" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#ffd27d,#ff9d4d);color:#241306;font-weight:800;text-decoration:none;margin-bottom:14px">打开 http://localhost:8777/</a>'
+          + '<div style="font-size:13px;color:rgba(255,247,232,.58)">如果按钮打不开，请先运行 D:\\跨年代码\\启动预览.bat，再刷新页面。</div>'
+          + '</div>';
+        document.body.appendChild(overlay);
+      });
+    }
+  </script>
+
+  <!-- Beat-Synced A+B Cinema Montage: B same-photo dark ambient wash + A crisp 3D-tilting film card + unblurred screen-blended 3D fireworks! -->
+  <div id="montage-backdrop" aria-hidden="true">
+    <div id="montage-bg-stack"></div>
+    <div class="montage-bg-scrim"></div>
+  </div>
+  <div id="photo-montage" aria-hidden="true">
+    <div class="montage-frame" id="montage-frame">
+      <div class="montage-window">
+        <div id="montage-stack"></div>
+        <div class="montage-grade"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live 3D Fireworks Stage (screen-blends crisp unblurred fireworks around & kissing the film card during montage!) -->
+  <main id="stage" aria-label="穿梭机多角度飞越烟花与 2027 实时舞台"></main>
+  <canvas id="montage-embers" aria-hidden="true"></canvas>
+  <div id="beat-pulse"></div>
+  <div class="cinema-vignette"></div>
+  <div id="montage-leak" aria-hidden="true"></div>
+  <div id="montage-bridge" aria-hidden="true"></div>
+
+  <div id="hud">
+    <a id="blessing-entry" class="blessing-entry" href="./blessing.html" aria-label="打开新年祝福信封">
+      <span class="blessing-entry-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="8" width="24" height="17" rx="3" fill="rgba(255,239,214,.96)" stroke="#ffd59a" stroke-width="1.4"/>
+          <path d="M5.5 10.5 16 18l10.5-7.5" stroke="#d98b78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16" cy="17.2" r="3.1" fill="#e85b72"/>
+          <path d="M16 18.7s-1.7-1.05-1.7-2.25c0-.7.55-1.15 1.15-1.15.35 0 .65.18.85.45.2-.27.5-.45.85-.45.6 0 1.15.45 1.15 1.15 0 1.2-1.7 2.25-1.7 2.25z" fill="#fff1ea"/>
+        </svg>
+      </span>
+      <span class="blessing-entry-text">
+        <b>新年信封</b>
+        <small>点开有惊喜</small>
+      </span>
+      <span class="blessing-entry-spark" aria-hidden="true">✦</span>
+    </a>
+
+    <button id="music-prompt" type="button" class="music-prompt">点击开启音乐 · Tap for Sound</button>
+
+    <div id="gesture-guide" aria-hidden="true">
+      <span>食指 转向 · Point</span>
+      <span>捏合 连射 · Pinch</span>
+      <span>握拳松开 齐射 · Fist</span>
+    </div>
+
+    <div class="subtitle-wrap" id="subtitle-wrap">
+      <div class="sub-cn" id="sub-cn">跨年的烟火</div>
+      <div class="sub-en" id="sub-en">New Year's fireworks</div>
+    </div>
+
+    <div id="status-toast"></div>
+
+    <nav class="mini-dock" aria-label="互动控制 · Controls">
+      <button id="btn-mode" class="pill-btn" type="button" title="切换巡航 / 自由飞 · Cruise / Free Fly (V)">巡航</button>
+      <button id="btn-salvo" class="pill-btn" type="button" title="跨海齐射 · Waterfront Salvo (F)">齐射</button>
+      <button id="btn-2027" class="pill-btn" type="button" title="绽放 2027 · 2027 Finale (2)">2027</button>
+      <div class="dock-menu-wrap">
+        <button id="btn-photos-menu" class="pill-btn icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="照片菜单 · Photos" title="照片 · Photos (O)">
+          <svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <circle cx="8.5" cy="9.5" r="1.6" />
+            <path d="M21 15.5l-4.6-4.6a1.2 1.2 0 0 0-1.7 0L7 19" />
+            <line class="ico-slash" x1="4" y1="20" x2="20" y2="4" />
+          </svg>
+        </button>
+        <div id="photo-popover" class="dock-popover" role="menu" aria-label="照片选项 · Photo Options">
+          <button id="btn-photos" class="popover-item" type="button" role="menuitem">
+            <span class="pop-cn">换照片</span>
+            <span class="pop-en">Change Photos</span>
+          </button>
+          <button id="btn-photos-toggle" class="popover-item" type="button" role="menuitem">
+            <span class="pop-cn" id="lbl-photos-toggle-cn">开启</span>
+            <span class="pop-en" id="lbl-photos-toggle-en">Show Photos</span>
+          </button>
+        </div>
+      </div>
+      <input id="inp-photos" type="file" accept="image/*" multiple hidden />
+      <button id="btn-gesture" class="pill-btn icon-btn" type="button" aria-label="摄像头手势 · Hand Gestures" title="摄像头手势控制 · Hand Gestures (G)">
+        <svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V10" />
+          <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+          <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+          <path d="M9 11V8.5a1.5 1.5 0 0 0-3 0V14a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V10.5a1.5 1.5 0 0 0-3 0V12" />
+        </svg>
+      </button>
+      <button id="btn-mute" class="pill-btn active" type="button" title="开启或静音音乐 · Sound / Mute (M)">音乐</button>
+      <button id="btn-pure" class="pill-btn" type="button" title="隐藏界面 · Hide HUD (H)">隐藏</button>
+    </nav>
+  </div>
+
+  <div id="gesture-pip">
+    <div class="gesture-view">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-canvas" width="160" height="110"></canvas>
+    </div>
+    <div id="gesture-badge">等待识别手掌 · Show Hand</div>
+  </div>
+
+  <div id="pure-controls">
+    <button id="btn-pip-pure" class="pill-btn" type="button" title="沉浸模式下开关手势小框 · Toggle Hand Cam (P)">手势框 · Hand Cam (P)</button>
+    <button id="hud-restore" class="pill-btn" type="button" title="显示控制栏 · Show Controls (H)">显示控制 · Show (H)</button>
+  </div>
+
+  <script type="module" src="./js/main.js?v=20261231-photos-3"></script>
+</body>
+</html>
