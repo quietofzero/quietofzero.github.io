@@ -7,10 +7,24 @@
   Non-commercial use only. Keep author attribution & LICENSE notice intact.
 -->
 <html lang="zh-CN">
-<head><meta name="robots" content="noindex,nofollow">
+<head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#010104" />
+  <script>
+    // 线上资源统一走 jsDelivr（gcore 线路）：GitHub Pages 从国内实测只有 15–20 KB/s，
+    // 同一批文件在 jsDelivr 有 200+ KB/s。这里用 <base> 一次性接管所有相对资源，
+    // 因此 css/js/模块 import/贴图/音频/手势 wasm 都会自动换到 CDN，代码本身一行都不用改路径。
+    // 本地预览（localhost / file:）保持相对路径，改完立刻看到效果，也不依赖网络。
+    (function () {
+      var host = location.hostname;
+      var isLocal = !host || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(host) || location.protocol === 'file:';
+      window.__IS_LOCAL__ = isLocal;
+      window.__PAGE_BASE__ = isLocal ? './' : 'https://quietofzero.github.io/flight-to-2027/';
+      if (isLocal) return;
+      document.write('<base href="https://gcore.jsdelivr.net/gh/quietofzero/quietofzero.github.io@2c16a524bc0dce54858dca6e033ae3f1d939735a/flight-to-2027/">');
+    })();
+  </script>
   <meta name="description" content="2027 跨年烟火大会 · FPV 模拟穿越互动网页，支持音乐卡点、本地换照片与手势控制。by 吮指原味小p" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="2027 跨年烟火大会" />
@@ -70,7 +84,7 @@
   <div id="montage-bridge" aria-hidden="true"></div>
 
   <div id="hud">
-    <a id="blessing-entry" class="blessing-entry" href="./blessing.html" aria-label="打开新年祝福信封">
+    <a id="blessing-entry" class="blessing-entry" href="https://quietofzero.github.io/flight-to-2027/blessing.html" aria-label="打开新年祝福信封">
       <span class="blessing-entry-icon" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none">
           <rect x="4" y="8" width="24" height="17" rx="3" fill="rgba(255,239,214,.96)" stroke="#ffd59a" stroke-width="1.4"/>
@@ -152,6 +166,6 @@
     <button id="hud-restore" class="pill-btn" type="button" title="显示控制栏 · Show Controls (H)">显示控制 · Show (H)</button>
   </div>
 
-  <script type="module" src="./js/main.js?v=20261231-friend-1"></script>
+  <script type="module" src="./js/main.js?v=20261231-perf-1"></script>
 </body>
 </html>
