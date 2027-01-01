@@ -1,26 +1,37 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="robots" content="noindex,nofollow">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>新年祝福 · 星语成心</title><link rel="icon" href="data:,">
+  <script>
+    // 与主页同一套提速策略：线上把相对资源交给 jsDelivr（GitHub Pages 国内只有 15–20 KB/s），
+    // 本地预览保持相对路径。下面所有 ./assets、./css、./js 都会被 <base> 接管。
+    (function () {
+      var host = location.hostname;
+      var isLocal = !host || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(host) || location.protocol === 'file:';
+      window.__IS_LOCAL__ = isLocal;
+      if (isLocal) return;
+      document.write('<base href="https://gcore.jsdelivr.net/gh/quietofzero/quietofzero.github.io@2c16a524bc0dce54858dca6e033ae3f1d939735a/flight-to-2027/">');
+    })();
+  </script>
   <script>
     (function () {
       if (location.protocol !== 'file:') return;
       var target = 'http://localhost:8777/blessing.html' + location.search + location.hash;
       var home = 'http://localhost:8777/';
       var style = 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 20%,#32185c 0,#090716 58%,#03020a 100%);color:#fff7e8;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif;text-align:center}.box{max-width:620px;padding:30px;border:1px solid rgba(255,222,180,.32);border-radius:22px;background:rgba(255,255,255,.06);box-shadow:0 24px 80px rgba(0,0,0,.55)}.logo{font-size:34px;color:#ffd27d;margin-bottom:8px}h1{margin:0 0 12px;font-size:25px;color:#ffd27d}p{margin:0 0 18px;color:rgba(255,247,232,.84)}.btn{display:inline-block;margin:6px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#ffd27d,#ff9d4d);color:#241306;font-weight:800;text-decoration:none}.ghost{background:rgba(255,255,255,.1);color:#fff7e8;border:1px solid rgba(255,255,255,.22)}.tip{margin-top:16px;font-size:13px;color:rgba(255,247,232,.58)}';
-      document.documentElement.innerHTML = '<head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>请用本地预览打开</title><style>' + style + '</style></head><body><div class="box"><div class="logo">✦</div><h1>请用本地预览打开祝福页</h1><p>你现在是直接双击 <b>blessing.html</b>（file://），参考站资源使用绝对路径，浏览器会加载失败。<br>你的烟花主页没有删除，请从本地预览地址进入。</p><a class="btn" href="' + target + '">打开祝福页</a><a class="btn ghost" href="' + home + '">返回烟花主页</a><p class="tip">如果打不开，请先运行 D:\\跨年代码\\启动预览.bat，再刷新页面。</p></div></body>';
+      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>请用本地预览打开</title><style>' + style + '</style></head><body><div class="box"><div class="logo">✦</div><h1>请用本地预览打开祝福页</h1><p>你现在是直接双击 <b>blessing.html</b>（file://），参考站资源使用绝对路径，浏览器会加载失败。<br>你的烟花主页没有删除，请从本地预览地址进入。</p><a class="btn" href="' + target + '">打开祝福页</a><a class="btn ghost" href="' + home + '">返回烟花主页</a><p class="tip">如果打不开，请先运行 D:\\跨年代码\\启动预览.bat，再刷新页面。</p></div></body>';
       setTimeout(function () { location.replace(target); }, 1600);
     })();
   </script>
 
-<link rel="stylesheet" href="./assets/heart-maker.8018935932f8.css?v=20261231-deploy-6">
+<link rel="stylesheet" href="./assets/heart-maker.8018935932f8.css?v=20261231-local-2">
 <link rel="stylesheet" href="./css/heart-local.css?v=20261231-friend-1">
 <script defer src="./js/heart-local.js?v=20261231-friend-1"></script>
 <script defer src="./assets/heart-three.ba0c6cb52951.js?v=20261231-local-3"></script>
 <script defer src="./assets/heart-qr.f2f41ddc27dd.js?v=20261231-local-3"></script>
-<script defer src="./assets/heart-maker.193c829cd703.js?v=20261231-deploy-6"></script>
+<script defer src="./assets/heart-maker.193c829cd703.js?v=20261231-local-11"></script>
 </head>
 <body data-role="maker">
     <div id="heartLoading" role="status"><span id="loadingText">正在打开星语成心…</span><button id="loadRetry" type="button" hidden>重新打开</button><a id="loadHome" href="./index.html" hidden>返回礼物馆</a></div>
