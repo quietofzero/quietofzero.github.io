@@ -12,7 +12,7 @@
       var isLocal = !host || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(host) || location.protocol === 'file:';
       window.__IS_LOCAL__ = isLocal;
       window.__PAGE_BASE__ = isLocal ? './' : 'https://quietofzero.github.io/flight-to-2027/';
-      var CDN = 'https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@dc5634c6f581353ab190096804e3ef96adeccbde/flight-to-2027/';
+      var CDN = 'https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@06cb7657b2e2a48b6c6f36a20972ae3ce6a34047/flight-to-2027/';
       window.__CDN_BASE__ = CDN;
       var prefix = isLocal ? './' : CDN;
       if (!isLocal) document.write('<base href="' + CDN + '">');

@@ -22,7 +22,7 @@
       window.__IS_LOCAL__ = isLocal;
       window.__PAGE_BASE__ = isLocal ? './' : 'https://quietofzero.github.io/flight-to-2027/';
       if (isLocal) return;
-      document.write('<base href="https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@dc5634c6f581353ab190096804e3ef96adeccbde/flight-to-2027/">');
+      document.write('<base href="https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@06cb7657b2e2a48b6c6f36a20972ae3ce6a34047/flight-to-2027/">');
     })();
   </script>
   <meta name="description" content="2027 跨年烟火大会 · FPV 模拟穿越互动网页，支持音乐卡点、本地换照片与手势控制。by 吮指原味小p" />
@@ -73,6 +73,11 @@
         radial-gradient(1.8px 1.8px at 62% 64%,rgba(255,255,255,.55),transparent 60%),
         radial-gradient(1.3px 1.3px at 32% 78%,rgba(255,225,175,.5),transparent 60%),
         radial-gradient(1.2px 1.2px at 86% 72%,rgba(255,255,255,.45),transparent 60%)}
+    #boot-veil .boot-cat{width:clamp(96px,26vw,150px);margin-bottom:12px;animation:bootCatFloat 2.6s ease-in-out infinite}
+    #boot-veil .boot-cat img{display:block;width:100%;height:auto;
+      filter:drop-shadow(0 8px 16px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,206,142,.34))}
+    @keyframes bootCatFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+    @media (prefers-reduced-motion:reduce){#boot-veil .boot-cat{animation:none}}
     #boot-veil .boot-year{font:800 clamp(44px,11vw,110px)/1 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.12em;
       color:#ffeab8;text-shadow:0 0 26px rgba(255,196,110,.5),0 0 80px rgba(255,150,60,.26);transform:translateY(6px)}
     #boot-veil .boot-tip{margin-top:16px;font:500 12px/1.7 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.26em;
@@ -80,6 +85,7 @@
     #boot-veil.off,html[data-stage-ready="1"] #boot-veil{opacity:0}
   </style>
   <div id="boot-veil" aria-hidden="true">
+    <div class="boot-cat"><img src="./assets/loading-cat.png" alt=""></div>
     <div class="boot-year">2027</div>
     <div class="boot-tip">正在点亮烟花 · Lighting Up</div>
   </div>
