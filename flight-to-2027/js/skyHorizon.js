@@ -439,7 +439,7 @@ export class NightSkyHorizon {
 
   _buildGoogleFlowSkylineRing() {
     const loader = new THREE.TextureLoader();
-    const panoTex = loader.load('./assets/flow_skyline_pano.jpg');
+    const panoTex = loader.load('./assets/flow_skyline_pano.webp');
     panoTex.colorSpace = THREE.SRGBColorSpace;
     panoTex.wrapS = THREE.MirroredRepeatWrapping;
     panoTex.wrapT = THREE.ClampToEdgeWrapping;
