@@ -19,8 +19,10 @@ import { HandGestureController } from './gestures.js';
 import { EnvelopeExperience } from './envelope.js?v=20261231-friend-1';
 
 // 本地抖音音频与网上原版 LRC 有约 11.5 秒版本差；以下 at/end 均为相对循环起点的真实人声时间。
-// 按用户要求，循环段在“说一个答案”唱完后结束：108.8–157.8s；默认继续循环，手动点信封进入祝福页。
-const NEW_BGM_LOOP_START = 108.8;
+// 按用户要求，循环段在“说一个答案”唱完后结束：原曲 108.8–157.8s；默认继续循环，手动点信封进入祝福页。
+// 2027-01-01 提速：assets/bgm.mp3 已无损剪成该 49 秒片段（原 256kbps 码流原样复制，音质不变），
+// 所以文件内起点变成 0，其余时间映射（AUDIO_TO_VISUAL_TIME_SCALE）与视觉卡点全部不变。
+const NEW_BGM_LOOP_START = 0;
 const NEW_BGM_LOOP_DURATION = 49.0;
 const AUDIO_TO_VISUAL_TIME_SCALE = LOOP_DURATION / NEW_BGM_LOOP_DURATION;
 
@@ -70,6 +72,10 @@ class FPVFireworksApp {
     this._perfTier = 1; // 1 = FULL CINEMA | 2 = Balanced (auto on <34fps) | 3 = Smooth Rescue (auto on <22fps / software GPU)
     this._lowFpsSec = 0;
     this._highFpsSec = 0;
+    const perfParam = new URLSearchParams(window.location.search).get('perf');
+    if (perfParam === '1' || perfParam === '2' || perfParam === '3') {
+      this._perfTier = Number(perfParam);
+    }
 
     this.envelopeShown = false;
     this._initRenderer();
@@ -106,12 +112,15 @@ class FPVFireworksApp {
       const gl = this.renderer.getContext();
       const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
       if (dbg) this._gpuName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || 'unknown');
-      if (/intel|uhd|iris|hd graphics|vega|swiftshader|llvmpipe|mesa/i.test(this._gpuName)) {
+      if (/intel|uhd|iris|hd graphics|vega|radeon\s*\(tm\)\s*graphics|radeon graphics|swiftshader|llvmpipe|mesa/i.test(this._gpuName)) {
         this._isIntegratedGpu = true;
       }
       if (/swiftshader|llvmpipe|software/i.test(this._gpuName)) {
         this._perfTier = 3;
         document.body.classList.add('perf-tier-3');
+      } else if (this._isIntegratedGpu && this._perfTier === 1) {
+        this._perfTier = 2;
+        document.body.classList.add('perf-tier-2');
       }
     } catch {}
     this._curDpr = this._computeSafeDpr();
@@ -189,6 +198,14 @@ class FPVFireworksApp {
       this.pyro.sparkMat.uniforms.uPixelRatio.value = this._curDpr;
       if (this.pyro.wandMat) this.pyro.wandMat.uniforms.uPixelRatio.value = this._curDpr;
     }
+    this._applyParticleBudget();
+  }
+
+  _applyParticleBudget() {
+    if (!this.pyro) return;
+    const baseDensity = this.isMobile ? 0.56 : 1.0;
+    const tierScale = this._perfTier === 3 ? 0.52 : this._perfTier === 2 ? 0.74 : 1.0;
+    this.pyro.densityScale = baseDensity * tierScale;
   }
 
   _initScene() {
@@ -222,6 +239,7 @@ class FPVFireworksApp {
       },
       this.isMobile
     );
+    this._applyParticleBudget();
 
     this.montage = new CinemaPhotoMontage();
 
@@ -464,7 +482,7 @@ class FPVFireworksApp {
   _initEnvelope() {
     const entry = document.getElementById('blessing-entry');
     if (entry) {
-      entry.href = `./blessing.html?to=${encodeURIComponent(ENVELOPE_RECIPIENT)}`;
+      entry.href = `${window.__PAGE_BASE__ || './'}blessing.html?to=${encodeURIComponent(ENVELOPE_RECIPIENT)}`;
       entry.setAttribute('aria-label', `打开送给${ENVELOPE_RECIPIENT}的新年祝福页`);
     }
 
@@ -627,6 +645,7 @@ class FPVFireworksApp {
         renderH: this.renderer.domElement.height,
         sparks: this.pyro.activeSparks,
         rays: this.pyro.activeRays,
+        density: Number(this.pyro.densityScale.toFixed(2)),
         reflectInterval: this._reflectInterval,
         gestureMode: this.gestures.detector ? this.gestures.detector.mode : 'off',
         gestureDelegate: this.gestures.detector ? this.gestures.detector.delegate : 'off',
@@ -855,5 +874,11 @@ class FPVFireworksApp {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  new FPVFireworksApp();
+  // 暴露实例便于排查（不影响运行；控制台可查 window.__APP__.music 的播放状态）
+  try {
+    window.__APP__ = new FPVFireworksApp();
+  } catch (e) {
+    window.__BOOT_ERROR__ = String((e && e.stack) || e);
+    console.error('[boot]', e);
+  }
 });
