@@ -25,11 +25,11 @@
         '<script defer src="' + prefix + 'assets/heart-qr.f2f41ddc27dd.js?v=20261231-local-3"><\/script>' +
         '<script defer src="' + prefix + 'assets/heart-maker.193c829cd703.js?v=20261231-local-11"><\/script>'
       );
-      // <base> 会把相对链接也指到 CDN，页面内的 .html 链接需还原成 GitHub Pages 地址
+      // <base> 会把相对链接也指到 CDN，页面内的 .html 链接需还原成站点地址（根目录，和平时入口一致）
       document.addEventListener('DOMContentLoaded', function () {
         ['heartHome', 'loadHome'].forEach(function (id) {
           var a = document.getElementById(id);
-          if (a) a.href = window.__PAGE_BASE__ + 'index.html';
+          if (a) a.href = window.__PAGE_BASE__;
         });
       });
     })();

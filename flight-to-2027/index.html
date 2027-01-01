@@ -61,7 +61,29 @@
     }
   </script>
 
-  <!-- Beat-Synced A+B Cinema Montage: B same-photo dark ambient wash + A crisp 3D-tilting film card + unblurred screen-blended 3D fireworks! -->
+  <!-- 首屏纱幕：从祝福页返回或首打开时，3D 舞台初始化前先有一层同色调的夜空，避免短时黑屏像是"烟花没了" -->
+  <style>
+    #boot-veil{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:radial-gradient(120% 90% at 50% 14%,#1b1440 0,#0b0820 44%,#010104 100%);
+      opacity:1;transition:opacity .6s ease;pointer-events:none}
+    #boot-veil::after{content:"";position:absolute;inset:0;opacity:.75;
+      background-image:
+        radial-gradient(1.6px 1.6px at 18% 26%,rgba(255,255,255,.7),transparent 60%),
+        radial-gradient(1.4px 1.4px at 74% 18%,rgba(255,240,205,.6),transparent 60%),
+        radial-gradient(1.8px 1.8px at 62% 64%,rgba(255,255,255,.55),transparent 60%),
+        radial-gradient(1.3px 1.3px at 32% 78%,rgba(255,225,175,.5),transparent 60%),
+        radial-gradient(1.2px 1.2px at 86% 72%,rgba(255,255,255,.45),transparent 60%)}
+    #boot-veil .boot-year{font:800 clamp(44px,11vw,110px)/1 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.12em;
+      color:#ffeab8;text-shadow:0 0 26px rgba(255,196,110,.5),0 0 80px rgba(255,150,60,.26);transform:translateY(6px)}
+    #boot-veil .boot-tip{margin-top:16px;font:500 12px/1.7 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.26em;
+      color:rgba(255,240,214,.56)}
+    #boot-veil.off,html[data-stage-ready="1"] #boot-veil{opacity:0}
+  </style>
+  <div id="boot-veil" aria-hidden="true">
+    <div class="boot-year">2027</div>
+    <div class="boot-tip">正在点亮烟花 · Lighting Up</div>
+  </div>
+
   <div id="montage-backdrop" aria-hidden="true">
     <div id="montage-bg-stack"></div>
     <div class="montage-bg-scrim"></div>
@@ -166,6 +188,6 @@
     <button id="hud-restore" class="pill-btn" type="button" title="显示控制栏 · Show Controls (H)">显示控制 · Show (H)</button>
   </div>
 
-  <script type="module" src="./js/main.js?v=20261231-perf-1"></script>
+  <script type="module" src="./js/main.js?v=20270102-boot-1"></script>
 </body>
 </html>

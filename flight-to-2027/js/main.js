@@ -86,7 +86,17 @@ class FPVFireworksApp {
     this._exposeDebug();
 
     this.director.seedOpeningVolley();
+    this._restoreMusicState();
     this._tryStartMusic(false);
+    // 兜底：若初始化在个别机型上失败，也要把首屏纱幕收起来，别让人对着"正在点亮"干等
+    window.setTimeout(() => { document.documentElement.dataset.stageReady = '1'; }, 9000);
+    // 从祝福页用返回键回来时，部分浏览器会走 BFCache：画面与音频需要重新唤醒
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      document.documentElement.dataset.stageReady = '1';
+      this._lastFrameAt = performance.now();
+      this._tryStartMusic(false);
+    });
 
     this._clock = new THREE.Clock();
     this._animate();
@@ -452,12 +462,24 @@ class FPVFireworksApp {
       this._syncMuteUI();
       return true;
     }
+    // 音频还没缓冲够时先给一句反馈，避免点了没动静像是坏了
+    if (fromUserGesture && this.music.audioEl.readyState < 3) {
+      this._showStatus('音乐加载中 · Loading Music…');
+    }
     const ok = await this.music.play();
     if (ok) {
       if (fromUserGesture && this.music.getCurrentTime() < 0.35) {
         this.director.jumpTo(0);
         this.montage.reset();
       }
+      // 从祝福页返回时接着上次的位置往下放，而不是每次从头开始
+      if (this._resumeMusicAt && Number.isFinite(this._resumeMusicAt.t) && this._resumeMusicAt.t > 0.8) {
+        this.music.seek(this._resumeMusicAt.t);
+        this.director.jumpTo(this._resumeMusicAt.t * AUDIO_TO_VISUAL_TIME_SCALE);
+        this.montage.reset();
+        if (this._resumeMusicAt.muted) this.music.setMuted(true);
+      }
+      this._resumeMusicAt = null;
       this.el.musicPrompt.classList.add('hidden');
       this._syncMuteUI();
       if (fromUserGesture) this._showStatus('已开启音乐 · Sound On');
@@ -477,6 +499,36 @@ class FPVFireworksApp {
     this.el.btnMute.title = audible
       ? '点击静音背景音乐 · Mute (M)'
       : '点击开启背景音乐 · Sound (M)';
+  }
+
+  // 记住"刚才在放歌/放到哪了"，从祝福页跳回来时可以直接接上，而不是从头加载。
+  _restoreMusicState() {
+    this._resumeMusicAt = null;
+    try {
+      const raw = window.sessionStorage.getItem('fpv-music-state');
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s && s.on) this._resumeMusicAt = { t: Number(s.t) || 0, muted: !!s.muted };
+    } catch {
+      this._resumeMusicAt = null;
+    }
+  }
+
+  _persistMusicState() {
+    try {
+      const playing = this.music && this.music.isPlaying && !this.music.audioEl.paused;
+      if (playing) {
+        window.sessionStorage.setItem('fpv-music-state', JSON.stringify({
+          on: 1,
+          t: this.music.getCurrentTime() || 0,
+          muted: this.music.muted ? 1 : 0,
+        }));
+      } else {
+        window.sessionStorage.removeItem('fpv-music-state');
+      }
+    } catch {
+      // 隐私模式下 sessionStorage 会抛错，忽略即可。
+    }
   }
 
   _initEnvelope() {
@@ -870,6 +922,17 @@ class FPVFireworksApp {
       this._forceReflect = false;
     }
     this.composer.render();
+
+    // 首帧真正画出来之后才收起首屏纱幕，避免"打开/返回时先黑一下"
+    if (!this._stageRevealed) {
+      this._stageRevealed = true;
+      document.documentElement.dataset.stageReady = '1';
+    }
+    this._persistTimer = (this._persistTimer || 0) + rawDt;
+    if (this._persistTimer > 1.5) {
+      this._persistTimer = 0;
+      this._persistMusicState();
+    }
   }
 }
 
