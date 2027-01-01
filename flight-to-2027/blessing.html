@@ -11,8 +11,27 @@
       var host = location.hostname;
       var isLocal = !host || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(host) || location.protocol === 'file:';
       window.__IS_LOCAL__ = isLocal;
-      if (isLocal) return;
-      document.write('<base href="https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@2619879a45544280898efd7a967659da3d212955/flight-to-2027/">');
+      window.__PAGE_BASE__ = isLocal ? './' : 'https://quietofzero.github.io/flight-to-2027/';
+      var CDN = 'https://cdn.jsdmirror.com/gh/quietofzero/quietofzero.github.io@2619879a45544280898efd7a967659da3d212955/flight-to-2027/';
+      window.__CDN_BASE__ = CDN;
+      var prefix = isLocal ? './' : CDN;
+      if (!isLocal) document.write('<base href="' + CDN + '">');
+      // 资源标签改由脚本注入：浏览器预扫描器不执行 JS，否则会先按 GitHub Pages 地址抢先下载（国内极慢）。
+      document.write(
+        '<link rel="stylesheet" href="' + prefix + 'assets/heart-maker.8018935932f8.css?v=20261231-local-2">' +
+        '<link rel="stylesheet" href="' + prefix + 'css/heart-local.css?v=20261231-friend-1">' +
+        '<script defer src="' + prefix + 'js/heart-local.js?v=20261231-friend-1"><\/script>' +
+        '<script defer src="' + prefix + 'assets/heart-three.ba0c6cb52951.js?v=20261231-local-3"><\/script>' +
+        '<script defer src="' + prefix + 'assets/heart-qr.f2f41ddc27dd.js?v=20261231-local-3"><\/script>' +
+        '<script defer src="' + prefix + 'assets/heart-maker.193c829cd703.js?v=20261231-local-11"><\/script>'
+      );
+      // <base> 会把相对链接也指到 CDN，页面内的 .html 链接需还原成 GitHub Pages 地址
+      document.addEventListener('DOMContentLoaded', function () {
+        ['heartHome', 'loadHome'].forEach(function (id) {
+          var a = document.getElementById(id);
+          if (a) a.href = window.__PAGE_BASE__ + 'index.html';
+        });
+      });
     })();
   </script>
   <script>
@@ -25,13 +44,6 @@
       setTimeout(function () { location.replace(target); }, 1600);
     })();
   </script>
-
-<link rel="stylesheet" href="./assets/heart-maker.8018935932f8.css?v=20261231-local-2">
-<link rel="stylesheet" href="./css/heart-local.css?v=20261231-friend-1">
-<script defer src="./js/heart-local.js?v=20261231-friend-1"></script>
-<script defer src="./assets/heart-three.ba0c6cb52951.js?v=20261231-local-3"></script>
-<script defer src="./assets/heart-qr.f2f41ddc27dd.js?v=20261231-local-3"></script>
-<script defer src="./assets/heart-maker.193c829cd703.js?v=20261231-local-11"></script>
 </head>
 <body data-role="maker">
     <div id="heartLoading" role="status"><span id="loadingText">正在打开星语成心…</span><button id="loadRetry" type="button" hidden>重新打开</button><a id="loadHome" href="./index.html" hidden>返回礼物馆</a></div>
